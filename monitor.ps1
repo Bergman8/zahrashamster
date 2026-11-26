@@ -61,7 +61,11 @@ $reader.Runspace = $rs
 })
 [void]$reader.BeginInvoke()
 
-$browsers = @('chrome', 'msedge', 'firefox', 'brave', 'opera', 'opera_gx', 'vivaldi', 'arc', 'yandex')
+$browsers = @(
+  'chrome', 'msedge', 'firefox', 'brave', 'opera', 'opera_gx', 'operagx',
+  'vivaldi', 'arc', 'yandex', 'zen', 'floorp', 'waterfox', 'librewolf',
+  'thorium', 'chromium', 'whale', 'comet', 'duckduckgo', 'maxthon', 'sleipnir'
+)
 $ignoreApps = @('explorer', 'hamdori', 'electron', 'powershell', 'pwsh', 'cmd', 'conhost', 'windowsterminal',
   'applicationframehost', 'shellexperiencehost', 'searchhost', 'startmenuexperiencehost', 'textinputhost',
   'dwm', 'lockapp', 'systemsettings', 'taskmgr', 'idle')
@@ -77,11 +81,25 @@ function Get-Url($hwnd) {
     $cond = New-Object System.Windows.Automation.PropertyCondition(
       [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
       [System.Windows.Automation.ControlType]::Edit)
-    $e = $el.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
-    if ($e) {
-      $vp = $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
-      return [string]$vp.Current.Value
+    $edits = $el.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    $fallback = ''
+    foreach ($e in $edits) {
+      try {
+        $vp = $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+        $val = [string]$vp.Current.Value
+        if (-not $val) { continue }
+        # Prefer actual URLs/domains (Opera GX / Edge / Vivaldi have sidebar/search Edit boxes before the address bar)
+        if ($val -match '^(https?://)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/|$|\?)') {
+          return $val
+        }
+        $name = [string]$e.Current.Name
+        $aid = [string]$e.Current.AutomationId
+        if ($name -match 'address|adres|url|omnibox' -or $aid -match 'url|address|omnibox') {
+          $fallback = $val
+        }
+      } catch {}
     }
+    return $fallback
   } catch {}
   return ''
 }
@@ -93,10 +111,10 @@ function Match-Site([string]$url, [string]$title) {
   if ($u -match 'youtube\.com/shorts') { return 'shorts' }
   if ($u -match 'tiktok\.com') { return 'tiktok' }
   if ($u -match 'facebook\.com/reel') { return 'reels' }
-  if ($u -eq '') {
-    if ($t -match 'instagram') { return 'instagram' }
-    if ($t -match 'tiktok') { return 'tiktok' }
-  }
+  if ($t -match 'instagram') { return 'instagram' }
+  if ($t -match 'tiktok') { return 'tiktok' }
+  if ($t -match '\bshorts\b' -and $t -match 'youtube') { return 'shorts' }
+  if ($t -match 'reels' -and $t -match 'facebook') { return 'reels' }
   return ''
 }
 
