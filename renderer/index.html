@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Hamdori</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- Home: real 3D wooden house with seeds + filing cabinet (bottom-right) -->
+  <div id="house" class="hit" title="Yuva & Tohumlar (Tıkla: Tohum ver 🌻)">
+    <img src="sprites/house.png" draggable="false" alt="Yuva">
+  </div>
+
+  <div id="cabinet" class="hit" title="Dosya Çekmecesi 📁">
+    <img src="sprites/cabinet.png" draggable="false" alt="Çekmece">
+  </div>
+
+  <div id="ball" class="hit" title="Top oyna! 🔴">
+    <img src="sprites/ball.png" draggable="false" alt="Top">
+  </div>
+
+  <div id="bowl" class="hit" title="Tohum ver 🌻">
+    <svg viewBox="0 0 84 54" width="84" height="54">
+      <ellipse cx="42" cy="51" rx="37" ry="3.5" fill="rgba(0,0,0,.16)"/>
+      <path d="M6 26 Q8 48 42 48 Q76 48 78 26 Z" fill="#f2c94c" stroke="#c9972a" stroke-width="2"/>
+      <ellipse cx="42" cy="26" rx="36" ry="9" fill="#f7da6b" stroke="#c9972a" stroke-width="2"/>
+      <ellipse cx="42" cy="25" rx="31" ry="6.5" fill="#3b2f2a"/>
+      <g fill="#4a443d" stroke="#ddd6c8" stroke-width=".9">
+        <ellipse transform="translate(24 24) rotate(-20)" rx="5.5" ry="2.6"/>
+        <ellipse transform="translate(35 22) rotate(25)" rx="5.5" ry="2.6"/>
+        <ellipse transform="translate(47 23) rotate(-35)" rx="5.5" ry="2.6"/>
+        <ellipse transform="translate(58 25) rotate(15)" rx="5.5" ry="2.6"/>
+        <ellipse transform="translate(30 28) rotate(40)" rx="5.5" ry="2.6"/>
+        <ellipse transform="translate(42 27) rotate(-10)" rx="5.5" ry="2.6"/>
+        <ellipse transform="translate(53 28) rotate(30)" rx="5.5" ry="2.6"/>
+        <ellipse transform="translate(40 18) rotate(60)" rx="5" ry="2.4"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Leaf bed (behind and in front of the hamster) -->
+  <div id="bed"></div>
+
+  <!-- The hamster -->
+  <div id="hamster" class="hit">
+    <div id="shadow"></div>
+    <div id="body">
+      <img id="sprite" src="hamster.png" draggable="false" alt="">
+      <div id="anim-sprite"></div>
+      <div class="blush l"></div><div class="blush r"></div>
+      <div class="lid l"></div><div class="lid r"></div>
+      <div id="mouth"></div>
+      <svg id="goggles" viewBox="0 0 437 569">
+        <path d="M20 122 L103 120 M327 120 L417 124" stroke="#5b3a1a" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="145" cy="120" r="44" fill="rgba(147,197,253,.30)" stroke="#7a4a1f" stroke-width="10"/>
+        <circle cx="285" cy="118" r="44" fill="rgba(147,197,253,.30)" stroke="#7a4a1f" stroke-width="10"/>
+        <path d="M189 119 H241" stroke="#7a4a1f" stroke-width="10" stroke-linecap="round"/>
+        <path d="M118 100 q14 -14 30 -10 M258 98 q14 -14 30 -10" stroke="rgba(255,255,255,.7)" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div id="seed"></div>
+    </div>
+    <div id="bubble"></div>
+    <div id="timer-tag"></div>
+  </div>
+  <div id="bed-front"></div>
+
+  <div id="fx"></div>
+  <div id="suck"></div>
+
+  <!-- Menu -->
+  <button id="menu-btn" class="hit" title="Hamdori menüsü">🐹</button>
+
+  <div id="panel" class="hit card" hidden>
+    <div class="card-title">🐹 Hamdori</div>
+    <div class="timer-row">
+      <div><span id="t-label" class="t-label">Odak</span> <b id="t-time">25:00</b></div>
+      <div>
+        <button id="t-toggle" class="btn primary">Başlat</button>
+        <button id="t-reset" class="btn" title="Sıfırla">↺</button>
+      </div>
+    </div>
+    <label class="opt"><input type="checkbox" id="opt-roam" checked> Ekranda serbest gez</label>
+    <label class="opt"><input type="checkbox" id="opt-sound" checked> Ses</label>
+    <label class="opt"><input type="checkbox" id="opt-close" checked> Yutunca sayfayı da kapat</label>
+    <div class="btn-row">
+      <button id="b-sleep" class="btn">💤 Uyut</button>
+      <button id="b-home" class="btn">🏠 Eve dön</button>
+      <button id="b-drawer" class="btn">📁 Çekmece</button>
+    </div>
+    <button id="b-quit" class="btn danger">Hamdori'yi kapat</button>
+  </div>
+
+  <div id="drawer" class="hit card" hidden>
+    <div class="card-title">📁 Çekmece <span id="drawer-count">0/5</span>
+      <button id="drawer-close" class="x">✕</button>
+    </div>
+    <div id="drawer-empty" class="muted">Dosyayı hamsterin üstüne sürükle, çekmeceye saklasın.<br>Sakladığını buradan dışarı sürükleyip alabilirsin.</div>
+    <div id="drawer-list"></div>
+  </div>
+
+  <div id="alert" class="hit card" hidden></div>
+</div>
+
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "name": "hamdori",
+  "version": "1.0.0",
+  "description": "Adorable 3D Desktop Hamster Companion inspired by Hamdori",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable",
+    "build": "electron-builder --win nsis"
+  },
+  "keywords": ["hamster", "desktop-pet", "companion", "pomodoro", "3d"],
+  "author": "Hamdori Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.3.4",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.hamdori.app",
+    "productName": "Hamdori",
+    "asarUnpack": [
+      "monitor.ps1",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "monitor.ps1",
+      "renderer/**/*",
+      "assets/**/*"
+    ]
+  }
+}
