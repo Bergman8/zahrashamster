@@ -18,12 +18,24 @@ public class Win {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
 
   public static void CloseTab(IntPtr h) {
-    if (GetForegroundWindow() != h) SetForegroundWindow(h);
-    System.Threading.Thread.Sleep(60);
+    IntPtr fg = GetForegroundWindow();
+    if (fg != h) {
+      uint pid;
+      uint fgTid = GetWindowThreadProcessId(fg, out pid);
+      uint curTid = GetCurrentThreadId();
+      if (fgTid != 0 && fgTid != curTid) AttachThreadInput(curTid, fgTid, true);
+      SetForegroundWindow(h);
+      if (fgTid != 0 && fgTid != curTid) AttachThreadInput(curTid, fgTid, false);
+      System.Threading.Thread.Sleep(80);
+    }
     keybd_event(0x11, 0, 0, UIntPtr.Zero); // VK_CONTROL down
+    System.Threading.Thread.Sleep(25);
     keybd_event(0x57, 0, 0, UIntPtr.Zero); // 'W' down
+    System.Threading.Thread.Sleep(35);
     keybd_event(0x57, 0, 2, UIntPtr.Zero); // 'W' up
     keybd_event(0x11, 0, 2, UIntPtr.Zero); // VK_CONTROL up
   }
@@ -82,24 +94,28 @@ function Get-Url($hwnd) {
       [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
       [System.Windows.Automation.ControlType]::Edit)
     $edits = $el.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-    $fallback = ''
+    $addrVal = ''
+    $domainVal = ''
     foreach ($e in $edits) {
       try {
         $vp = $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
         $val = [string]$vp.Current.Value
         if (-not $val) { continue }
-        # Prefer actual URLs/domains (Opera GX / Edge / Vivaldi have sidebar/search Edit boxes before the address bar)
-        if ($val -match '^(https?://)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/|$|\?)') {
+        $low = $val.ToLower()
+        if ($low -match 'instagram\.com|youtube\.com/shorts|tiktok\.com|facebook\.com/reel') {
           return $val
         }
         $name = [string]$e.Current.Name
         $aid = [string]$e.Current.AutomationId
-        if ($name -match 'address|adres|url|omnibox' -or $aid -match 'url|address|omnibox') {
-          $fallback = $val
+        if ($name -match 'address|adres|url|omnibox|search with' -or $aid -match 'url|address|omnibox') {
+          $addrVal = $val
+        } elseif (-not $domainVal -and $val -match '^(https?://)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/|$|\?)') {
+          $domainVal = $val
         }
       } catch {}
     }
-    return $fallback
+    if ($addrVal) { return $addrVal }
+    return $domainVal
   } catch {}
   return ''
 }
@@ -180,7 +196,7 @@ while ($true) {
           if ($site -and $now -ge $cooldownUntil) {
             $r = New-Object Win+RECT
             [void][Win]::GetWindowRect($hwnd, [ref]$r)
-            $cooldownUntil = $now.AddSeconds(4)
+            $cooldownUntil = $now.AddSeconds(2)
             $safeTitle = $title.Replace('|', '/')
             Emit ("DISTRACTION|{0}|{1}|{2}|{3}|{4}|{5}|{6}" -f [int64]$hwnd, $r.Left, $r.Top, $r.Right, $r.Bottom, $site, $safeTitle)
           }

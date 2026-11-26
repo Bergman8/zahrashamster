@@ -227,9 +227,13 @@ function playWithBall(bounces = 2) {
 }
 
 // ---- distraction guard: run to the browser, suck it in, swallow
+let guardBusy = false, guardTimer = null;
 function onDistraction(d) {
-  if (S.busy) return;
+  if (guardBusy) return;
+  guardBusy = true;
   S.busy = true;
+  clearTimeout(guardTimer);
+  guardTimer = setTimeout(() => { guardBusy = false; S.busy = false; S.inhale = 0; }, 7000);
   if (S.sleeping) wake(false);
   stopMove();
   closePanels();
@@ -277,7 +281,12 @@ function suckIn(d) {
     setTimeout(() => audio.playCrunch(), 500);
     crumbs(6);
     say('😋 Hamm! Yuttum gitti! Hadi işine dön!', 3000);
-    setTimeout(() => goHome(130, () => { S.busy = false; nextWanderAt = now() + rand(4000, 8000); }), 2200);
+    setTimeout(() => {
+      clearTimeout(guardTimer);
+      guardBusy = false;
+      S.busy = false;
+      goHome(130, () => { nextWanderAt = now() + rand(4000, 8000); });
+    }, 1500);
   };
 }
 
