@@ -79,7 +79,7 @@ class HamsterAudio {
     osc.stop(t + 0.05);
   }
 
-  // Gentle happy chirp/purr when petted
+  // Gentle happy meow/purr when petted
   playPetChirp() {
     if (this.muted) return;
     this.init();
@@ -89,21 +89,21 @@ class HamsterAudio {
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
-    osc.type = 'sine';
-    const baseFreq = 950 + Math.random() * 200;
+    osc.type = 'triangle';
+    const baseFreq = 520 + Math.random() * 90;
     osc.frequency.setValueAtTime(baseFreq, t);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, t + 0.08);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.1, t + 0.16);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, t + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, t + 0.24);
 
     gain.gain.setValueAtTime(0.001, t);
-    gain.gain.linearRampToValueAtTime(this.volume * 0.22, t + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    gain.gain.linearRampToValueAtTime(this.volume * 0.22, t + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
 
     osc.connect(gain);
     gain.connect(this.ctx.destination);
 
     osc.start(t);
-    osc.stop(t + 0.19);
+    osc.stop(t + 0.27);
   }
 
   // Bell chime for focus timer completion / break

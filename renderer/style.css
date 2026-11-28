@@ -20,9 +20,9 @@ body.debug-bg { background: linear-gradient(135deg, #2b5876, #4e4376 60%, #1d2b3
 #ball:active { cursor: grabbing; }
 #house img, #cabinet img, #ball img, #bowl svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 
-/* ---------- hamster ---------- */
+/* ---------- hamster / mei mei ---------- */
 #hamster {
-  position: absolute; left: 0; top: 0; width: 92px; height: 120px;
+  position: absolute; left: 0; top: 0; width: 78px; height: 132px;
   transform-origin: 50% 100%; will-change: transform; z-index: 5; cursor: grab;
 }
 #hamster.dragging { cursor: grabbing; }
@@ -46,24 +46,24 @@ body.animating #goggles { display: none !important; }
 body.animating #anim-sprite { display: block; }
 
 .blush {
-  position: absolute; width: 19%; height: 11%; top: 31%; border-radius: 50%; opacity: 0; transition: opacity .2s;
-  background: radial-gradient(closest-side, rgba(255,92,124,.7), rgba(255,92,124,0));
+  position: absolute; width: 19%; height: 9%; top: 29.5%; border-radius: 50%; opacity: 0; transition: opacity .2s;
+  background: radial-gradient(closest-side, rgba(255,92,124,.75), rgba(255,92,124,0));
 }
-.blush.l { left: 13%; } .blush.r { left: 68%; }
+.blush.l { left: 16%; } .blush.r { left: 65%; }
 body.happy .blush, body.sleepy .blush { opacity: 1; }
 
 .lid {
-  position: absolute; width: 15%; height: 11%; border-radius: 50%; display: none;
-  background: radial-gradient(closest-side, #b4673c 60%, rgba(180,103,60,0) 100%);
+  position: absolute; width: 20%; height: 11%; border-radius: 50%; display: none;
+  background: radial-gradient(closest-side, #3e3024 70%, rgba(62,48,36,0) 100%);
 }
-.lid.l { left: 25.7%; top: 15.6%; } .lid.r { left: 57.7%; top: 15.2%; }
-.lid::after { content: ""; position: absolute; left: 16%; right: 16%; height: 52%; border-radius: 50%; border: 3px solid #2b1409; }
+.lid.l { left: 25.5%; top: 18%; } .lid.r { left: 54.5%; top: 18%; }
+.lid::after { content: ""; position: absolute; left: 16%; right: 16%; height: 52%; border-radius: 50%; border: 2.5px solid #1b120c; }
 body.happy .lid, body.sleepy .lid { display: block; }
-body.happy .lid::after { top: 28%; border-color: #2b1409 transparent transparent transparent; }   /* ^ ^ */
-body.sleepy .lid::after { top: 10%; border-color: transparent transparent #2b1409 transparent; }  /* u u */
+body.happy .lid::after { top: 28%; border-color: #1b120c transparent transparent transparent; }   /* ^ ^ */
+body.sleepy .lid::after { top: 10%; border-color: transparent transparent #1b120c transparent; }  /* u u */
 
 #mouth {
-  position: absolute; left: 49%; top: 35.5%; width: 15%; height: 10%; border-radius: 50%;
+  position: absolute; left: 50%; top: 34%; width: 16%; height: 9%; border-radius: 50%;
   transform: translate(-50%, -50%) scale(0); pointer-events: none;
   background: radial-gradient(ellipse at 50% 70%, #e0707a 0 28%, #7a2330 30% 100%);
   box-shadow: inset 0 3px 5px rgba(0,0,0,.4);

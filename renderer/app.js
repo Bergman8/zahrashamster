@@ -17,14 +17,13 @@ const el = {
 };
 
 const ANIMS = {
-  walk:       { src: 'sprites/walk.png',       frames: 11, w: 148, h: 76,  fps: 15, loop: true },
-  eat:        { src: 'sprites/eat.png',        frames: 12, w: 94,  h: 120, fps: 14, loop: true },
-  nest_dig:   { src: 'sprites/nest_dig.png',   frames: 8,  w: 156, h: 112, fps: 11, loop: false },
-  nest_sleep: { src: 'sprites/nest_sleep.png', frames: 9,  w: 186, h: 96,  fps: 7,  loop: true }
+  walk:       { src: 'sprites/meimei_walk.png',  frames: 1, w: 126, h: 100, fps: 1, loop: true },
+  eat:        { src: 'sprites/meimei_eat.png',   frames: 1, w: 92,  h: 130, fps: 1, loop: true },
+  nest_sleep: { src: 'sprites/meimei_sleep.png', frames: 1, w: 136, h: 106, fps: 1, loop: true }
 };
 let curAnimName = null, animStartedAt = 0;
 
-const SPR_W = 92, SPR_H = 120;
+const SPR_W = 78, SPR_H = 132;
 let W = window.innerWidth, H = window.innerHeight;
 window.addEventListener('resize', () => { W = window.innerWidth; H = window.innerHeight; });
 
@@ -127,8 +126,7 @@ function sleep(auto) {
   if (S.sleeping || S.dragging || S.busy) return;
   stopMove();
   S.sleeping = true; S.sleepAuto = !!auto;
-  S.sleepDigUntil = now() + 720;
-  say(auto ? '🪵 Talaş yatağımı kazıyorum… zzz 💤' : '💤 İyi geceler…', 3200);
+  say(auto ? '💤 Mışıl mışıl uyuyorum… mır mır' : '💤 İyi geceler…', 3200);
   audio.playSleepSnore();
 }
 function wake(msg) {
@@ -169,13 +167,13 @@ function feedFromBowl() {
   if (S.sleeping) wake(false);
   S.busy = true;
   stopMove();
-  say('🌻 Tohum zamanı!', 1800);
+  say('🐟 Balık zamanı!', 1800);
   goTo(W - 240, maxY(), 170, () => {
     let n = 0;
     const bite = () => {
       eatBite();
       if (++n < 6) setTimeout(bite, 520);
-      else setTimeout(() => { say('Çok lezzetliydi! 🌻', 2200); S.busy = false; nextWanderAt = now() + 3000; }, 700);
+      else setTimeout(() => { say('Çok lezzetliydi! 🐟', 2200); S.busy = false; nextWanderAt = now() + 3000; }, 700);
     };
     bite();
   });
@@ -583,14 +581,13 @@ function render(t) {
 
   let bob = 0, rot = S.lean, sx = 1, sy = 1, lift = 0, mouth = 0;
 
-  // Choose real sprite-sheet animation if applicable
+  // Choose real 3D Mei Mei pose if applicable
   let animName = null, flipX = 1;
   if (S.sleeping) {
-    animName = t < S.sleepDigUntil ? 'nest_dig' : 'nest_sleep';
+    animName = 'nest_sleep';
   } else if (S.walking && !S.dragging && !S.inhale) {
     animName = 'walk';
-    flipX = S.vx > 0 ? -1 : 1; // walk.png faces left
-    rot = 0;
+    flipX = S.vx > 0 ? -1 : 1; // meimei_walk.png faces left
   } else if (eating && !S.dragging && !S.inhale) {
     animName = 'eat';
   }
@@ -616,15 +613,18 @@ function render(t) {
   document.body.classList.toggle('animating', !!animName);
 
   if (S.sleeping) {
-    bob = 0; rot = 0;
+    const br = Math.sin(sec * 1.7);
+    bob = 0; rot = 0; sy = 1 + br * 0.024; sx = 1 - br * 0.01;
   } else if (S.dragging) {
     lift = -18;
     rot = Math.sin(sec * 9) * 4 + clamp(S.vx * 0.012, -10, 10);
     sy = 1.04; sx = 0.98;
   } else if (S.walking) {
-    bob = 0; rot = 0;
+    const a = Math.abs(Math.sin(S.phase));
+    bob = -a * 8; rot = Math.sin(S.phase) * 4.5; sy = 1 - 0.04 * a; sx = 1 + 0.03 * a;
   } else if (eating) {
-    bob = 0; rot = 0;
+    const n = Math.abs(Math.sin(sec * 22));
+    bob = -n * 3; rot = Math.sin(sec * 11) * 1.8; sx = 1 + n * 0.035; sy = 1 - n * 0.025;
   } else if (petting) {
     bob = -Math.abs(Math.sin(sec * 11)) * 5; rot = Math.sin(sec * 20) * 3;
   } else if (sniffing) {
@@ -670,7 +670,7 @@ setInterval(() => {
 }, 40);
 
 // ---------------------------------------------------------------- start
-setTimeout(() => say('🐹 Merhaba! Ben Hamdori!', 2600), 700);
+setTimeout(() => say('🐱 Merhaba! Ben Mei Mei!', 2600), 700);
 requestAnimationFrame(frame);
 
 // ---------------------------------------------------------------- debug / demo hooks (used for screenshots)

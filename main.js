@@ -189,7 +189,7 @@ function createTray() {
   const png = path.join(__dirname, 'assets', 'icon.png');
   const img = nativeImage.createFromPath(fs.existsSync(ico) ? ico : png);
   tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img);
-  tray.setToolTip('Hamdori');
+  tray.setToolTip('Mei Mei - Masaüstü Kedin');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Hamdori', enabled: false },
     { type: 'separator' },
