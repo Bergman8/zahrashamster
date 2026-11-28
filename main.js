@@ -16,6 +16,7 @@ const DEBUG = !!SHOT_DIR || process.argv.includes('--hd-debug');
 let win = null;
 let tray = null;
 let monitor = null;
+let macMonitor = null;
 let hitRects = [];
 let forceInteractive = false;
 let interactive = false;
@@ -59,7 +60,8 @@ function createWindow() {
   });
 
   win.setAlwaysOnTop(true, 'screen-saver');
-  win.setVisibleOnAllWorkspaces(true);
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  if (process.platform === 'darwin' && app.dock) app.dock.hide();
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => {
@@ -110,9 +112,16 @@ function startCursorPolling() {
 }
 
 // ---------------------------------------------------------------------------
-// Windows monitor (typing, distraction pages, unused apps)
+// OS monitor (typing, distraction pages, unused apps)
 // ---------------------------------------------------------------------------
 function startMonitor() {
+  if (process.platform === 'darwin') {
+    const { startMacMonitor } = require('./monitor_mac');
+    macMonitor = startMacMonitor(handleMonitorLine);
+    return;
+  }
+  if (process.platform !== 'win32') return;
+
   const script = path.join(__dirname, 'monitor.ps1').replace('app.asar', 'app.asar.unpacked');
   const scriptPath = fs.existsSync(script) ? script : path.join(__dirname, 'monitor.ps1');
   monitor = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', scriptPath], {
@@ -135,8 +144,11 @@ function startMonitor() {
 
 function toDipRect(l, t, r, b) {
   try {
-    const rect = screen.screenToDipRect(null, { x: l, y: t, width: r - l, height: b - t });
     const wb = win.getBounds();
+    if (process.platform === 'darwin') {
+      return { x: l - wb.x, y: t - wb.y, w: r - l, h: b - t };
+    }
+    const rect = screen.screenToDipRect(null, { x: l, y: t, width: r - l, height: b - t });
     return { x: rect.x - wb.x, y: rect.y - wb.y, w: rect.width, h: rect.height };
   } catch (e) {
     return { x: l, y: t, w: r - l, h: b - t };
@@ -176,6 +188,7 @@ async function handleMonitorLine(line) {
 }
 
 function monitorCmd(cmd) {
+  if (macMonitor) { macMonitor.cmd(cmd); return; }
   if (monitor && monitor.stdin && !monitor.stdin.destroyed) {
     try { monitor.stdin.write(cmd + '\n'); } catch (e) { /* ignore */ }
   }
@@ -187,7 +200,9 @@ function monitorCmd(cmd) {
 function createTray() {
   const ico = path.join(__dirname, 'assets', 'icon.ico');
   const png = path.join(__dirname, 'assets', 'icon.png');
-  const img = nativeImage.createFromPath(fs.existsSync(ico) ? ico : png);
+  const usePng = process.platform === 'darwin' || !fs.existsSync(ico);
+  let img = nativeImage.createFromPath(usePng ? png : ico);
+  if (process.platform === 'darwin' && !img.isEmpty()) img = img.resize({ width: 18, height: 18 });
   tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img);
   tray.setToolTip('Mei Mei - Masaüstü Kedin');
   tray.setContextMenu(Menu.buildFromTemplate([
@@ -218,7 +233,11 @@ ipcMain.on('start-drag', (e, p) => {
 });
 ipcMain.on('kill-app', (e, pid) => {
   if (!pid) return;
-  execFile('taskkill', ['/PID', String(pid), '/T', '/F'], () => {});
+  if (process.platform === 'win32') {
+    execFile('taskkill', ['/PID', String(pid), '/T', '/F'], () => {});
+  } else {
+    try { process.kill(pid, 'SIGTERM'); } catch (err) { /* ignore */ }
+  }
 });
 ipcMain.handle('screen-info', () => {
   const b = win.getBounds();
@@ -246,6 +265,7 @@ app.whenReady().then(createWindow);
 app.on('second-instance', () => { if (win) win.showInactive(); });
 app.on('before-quit', () => {
   if (pollTimer) clearInterval(pollTimer);
+  if (macMonitor) { try { macMonitor.stop(); } catch (e) { /* ignore */ } }
   if (monitor) { try { monitor.kill(); } catch (e) { /* ignore */ } }
 });
 app.on('window-all-closed', () => app.quit());

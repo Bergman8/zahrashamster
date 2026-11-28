@@ -6,6 +6,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win portable",
+    "dist:mac": "electron-builder --mac",
     "build": "electron-builder --win nsis"
   },
   "keywords": ["hamster", "desktop-pet", "companion", "pomodoro", "3d"],
@@ -28,6 +29,13 @@
       ],
       "icon": "assets/icon.ico"
     },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.productivity"
+    },
     "directories": {
       "output": "dist"
     },
@@ -35,6 +43,7 @@
       "main.js",
       "preload.js",
       "monitor.ps1",
+      "monitor_mac.js",
       "renderer/**/*",
       "assets/**/*"
     ]
