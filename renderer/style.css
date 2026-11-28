@@ -22,7 +22,7 @@ body.debug-bg { background: linear-gradient(135deg, #2b5876, #4e4376 60%, #1d2b3
 
 /* ---------- hamster / mei mei ---------- */
 #hamster {
-  position: absolute; left: 0; top: 0; width: 78px; height: 132px;
+  position: absolute; left: 0; top: 0; width: 130px; height: 130px;
   transform-origin: 50% 100%; will-change: transform; z-index: 5; cursor: grab;
 }
 #hamster.dragging { cursor: grabbing; }

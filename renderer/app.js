@@ -9,21 +9,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const now = () => performance.now();
 
 const el = {
-  hamster: $('hamster'), body: $('body'), sprite: $('sprite'), animSprite: $('anim-sprite'),
-  shadow: $('shadow'), mouth: $('mouth'), seed: $('seed'),
+  hamster: $('hamster'), body: $('body'), shadow: $('shadow'),
   bubble: $('bubble'), timerTag: $('timer-tag'), bed: $('bed'), bedFront: $('bed-front'),
   fx: $('fx'), suck: $('suck'), house: $('house'), cabinet: $('cabinet'), bowl: $('bowl'), ball: $('ball'),
   menuBtn: $('menu-btn'), panel: $('panel'), drawer: $('drawer'), alertBox: $('alert')
 };
 
-const ANIMS = {
-  walk:       { src: 'sprites/meimei_walk.png',  frames: 1, w: 126, h: 100, fps: 1, loop: true },
-  eat:        { src: 'sprites/meimei_eat.png',   frames: 1, w: 92,  h: 130, fps: 1, loop: true },
-  nest_sleep: { src: 'sprites/meimei_sleep.png', frames: 1, w: 136, h: 106, fps: 1, loop: true }
-};
-let curAnimName = null, animStartedAt = 0;
+const cat3d = new window.Cat3D(el.body);
 
-const SPR_W = 78, SPR_H = 132;
+const SPR_W = 130, SPR_H = 130;
 let W = window.innerWidth, H = window.innerHeight;
 window.addEventListener('resize', () => { W = window.innerWidth; H = window.innerHeight; });
 
@@ -74,8 +68,8 @@ function fxAt(cls, text, x, y, extra = {}) {
 }
 const headPoint = () => ({ x: S.x, y: S.y - SPR_H * scaleAt(S.y) * 0.85 });
 const mouthPoint = () => {
-  const r = el.sprite.getBoundingClientRect();
-  return { x: r.left + r.width * 0.49, y: r.top + r.height * 0.355 };
+  const r = el.hamster.getBoundingClientRect();
+  return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.38 };
 };
 function heart() { const p = headPoint(); fxAt('heart', '❤', p.x + rand(-35, 35), p.y + rand(-10, 15)); }
 function crumbs(n = 2) {
@@ -508,7 +502,7 @@ function frame() {
   const dt = Math.min(0.05, (t - last) / 1000);
   last = t;
   update(dt, t);
-  render(t);
+  render(t, dt);
   requestAnimationFrame(frame);
 }
 
@@ -571,84 +565,28 @@ function isOverUi(x, y) {
   return false;
 }
 
-function render(t) {
+function render(t, dt = 0.016) {
   const s = scaleAt(S.y);
   const sec = t / 1000;
   const eating = t < S.eatUntil;
   const petting = t < S.petUntil && !S.sleeping;
   const gulping = t < S.gulpUntil;
-  const sniffing = t < S.sniffUntil;
+  const lift = S.dragging ? -18 : 0;
 
-  let bob = 0, rot = S.lean, sx = 1, sy = 1, lift = 0, mouth = 0;
-
-  // Choose real 3D Mei Mei pose if applicable
-  let animName = null, flipX = 1;
-  if (S.sleeping) {
-    animName = 'nest_sleep';
-  } else if (S.walking && !S.dragging && !S.inhale) {
-    animName = 'walk';
-    flipX = S.vx > 0 ? -1 : 1; // meimei_walk.png faces left
-  } else if (eating && !S.dragging && !S.inhale) {
-    animName = 'eat';
-  }
-
-  if (animName) {
-    if (curAnimName !== animName) {
-      curAnimName = animName;
-      animStartedAt = t;
-      const A = ANIMS[animName];
-      el.animSprite.style.backgroundImage = `url("${A.src}")`;
-      el.animSprite.style.width = A.w + 'px';
-      el.animSprite.style.height = A.h + 'px';
-      el.animSprite.style.backgroundSize = `${A.w * A.frames}px ${A.h}px`;
-    }
-    const A = ANIMS[animName];
-    const rawIdx = Math.floor(((t - animStartedAt) / 1000) * A.fps);
-    const frameIdx = A.loop ? (rawIdx % A.frames) : Math.min(A.frames - 1, rawIdx);
-    el.animSprite.style.backgroundPosition = `${-frameIdx * A.w}px 0px`;
-    el.animSprite.style.transform = `translateX(-50%) scaleX(${flipX * (1 + S.puff * 0.08)})`;
-  } else {
-    curAnimName = null;
-  }
-  document.body.classList.toggle('animating', !!animName);
-
-  if (S.sleeping) {
-    const br = Math.sin(sec * 1.7);
-    bob = 0; rot = 0; sy = 1 + br * 0.024; sx = 1 - br * 0.01;
-  } else if (S.dragging) {
-    lift = -18;
-    rot = Math.sin(sec * 9) * 4 + clamp(S.vx * 0.012, -10, 10);
-    sy = 1.04; sx = 0.98;
-  } else if (S.walking) {
-    const a = Math.abs(Math.sin(S.phase));
-    bob = -a * 8; rot = Math.sin(S.phase) * 4.5; sy = 1 - 0.04 * a; sx = 1 + 0.03 * a;
-  } else if (eating) {
-    const n = Math.abs(Math.sin(sec * 22));
-    bob = -n * 3; rot = Math.sin(sec * 11) * 1.8; sx = 1 + n * 0.035; sy = 1 - n * 0.025;
-  } else if (petting) {
-    bob = -Math.abs(Math.sin(sec * 11)) * 5; rot = Math.sin(sec * 20) * 3;
-  } else if (sniffing) {
-    rot = Math.sin(sec * 7) * 3.2; bob = -Math.abs(Math.sin(sec * 7)) * 2;
-  } else {
-    sy = 1 + Math.sin(sec * 2.2) * 0.012; sx = 1 - Math.sin(sec * 2.2) * 0.006; rot = Math.sin(sec * 0.8) * 0.9;
-  }
-
-  if (S.inhale) { sx *= 1.09; sy *= 0.97; rot -= 3; mouth = 0.55 + 0.35 * Math.abs(Math.sin(sec * 14)); }
-  if (gulping) {
-    const g = Math.abs(Math.sin(sec * 12));
-    sx *= 1 + 0.07 * g; bob -= g * 4; mouth = Math.max(mouth, 0.2 * (1 - g));
-  }
-
-  const puffX = 1 + S.puff * 0.09;
-  const happy = petting || gulping;
-  document.body.classList.toggle('happy', happy && !S.sleeping && !animName);
-  document.body.classList.toggle('sleepy', false);
-  document.body.classList.toggle('eating', false);
+  cat3d.update(dt, sec, {
+    walking: S.walking,
+    sleeping: S.sleeping,
+    eating,
+    petting,
+    dragging: S.dragging,
+    inhale: !!S.inhale,
+    gulping,
+    goggles: S.goggles,
+    puff: S.puff,
+    vx: S.vx
+  });
 
   el.hamster.style.transform = `translate3d(${(S.x - SPR_W / 2).toFixed(1)}px, ${(S.y - SPR_H + lift).toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
-  el.body.style.transform = `translateY(${bob.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-  el.sprite.style.transform = `scaleX(${puffX.toFixed(3)})`;
-  el.mouth.style.transform = `translate(-50%, -50%) scale(${mouth.toFixed(2)})`;
   el.shadow.style.transform = `translateY(${(-lift * 0.6).toFixed(1)}px) scale(${(lift ? 0.8 : 1).toFixed(2)}, 1)`;
   el.shadow.style.opacity = S.sleeping ? 0 : 1;
   el.ball.style.transform = `translate3d(${(ball.x - 16).toFixed(1)}px, ${(ball.y - 32).toFixed(1)}px, 0) rotate(${ball.rot.toFixed(1)}deg)`;
